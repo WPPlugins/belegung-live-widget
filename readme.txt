@@ -1,9 +1,10 @@
-=== pflegeplatz.care Widget ===
+=== Pflegeplatz.care Widget ===
 Contributors: belegunglive, afuerlinger
 Tags: widget, shortcode, pflege, carehomes, belegung
 Requires at least: 5.8
-Tested up to: 6.8
-Stable tag: 1.7.8
+Tested up to: 7.2
+Requires PHP: 7.0
+Stable tag: 1.7.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -34,6 +35,14 @@ https://blog.pflegeplatz.care/nutzungsbedingungen-fuer-das-pflegeplatz-care-widg
 3. Accept the terms and place the shortcode on the page where you want the widget to appear.
 
 == Changelog ==
+= 1.7.9 =
+* Getestet mit WordPress 7.2.
+* Domain-Check: www/ohne-www-Fallback greift jetzt auch, wenn die API mit HTTP-Fehler oder ohne Datensatz antwortet.
+* API-Antworten ohne JSON-Objekt führen nicht mehr zu einem PHP-Fehler.
+* Mehrere Shortcodes auf derselben Seite: nur das erste Widget wird ausgegeben (Admins erhalten einen Hinweis).
+* Kleinere Code-Standards-Korrekturen (Plugin Check).
+(2026-11-29)
+
 = 1.7.8 =
 * Neuer offizieller Shortcode: [pflegeplatz_care_widget] (alter [belegung_live_widget] bleibt kompatibel).
 * Domain-Check verbessert: prüft jetzt www/ohne-www-Kombinationen wie im Online-Checker.

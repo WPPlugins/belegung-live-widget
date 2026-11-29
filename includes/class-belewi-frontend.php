@@ -10,6 +10,14 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  */
 class BELEWI_Frontend {
 
+    /**
+     * Anzahl bereits gerenderter Widgets auf der aktuellen Seite.
+     * widget.js unterstützt nur einen Container (#pflege-widget) pro Seite.
+     *
+     * @var int
+     */
+    private $rendered = 0;
+
     public function __construct() {
         // Neuer offizieller Shortcode
         add_shortcode( 'pflegeplatz_care_widget', [ $this, 'shortcode' ] );
@@ -21,7 +29,7 @@ class BELEWI_Frontend {
     /**
      * Rendert das Widget-Container-DIV und lädt das externe Script.
      *
-     * @param array $atts Shortcode-Attribute (derzeit ungenutzt).
+     * @param array $atts Shortcode-Attribute (base_url bzw. url).
      * @return string HTML-Ausgabe.
      */
     public function shortcode( $atts = [] ) {
@@ -30,12 +38,20 @@ class BELEWI_Frontend {
         // AGB müssen akzeptiert sein, sonst nur Hinweis für Admins.
         if ( empty( $opts['agb_accepted'] ) ) {
             if ( current_user_can( 'manage_options' ) ) {
-                /* translators: %s: link to the setup page */
                 $url = esc_url( admin_url( 'admin.php?page=belewi-setup' ) );
                 return '<em>' . sprintf(
+                    /* translators: %s: link to the setup page */
                     esc_html__( 'Bitte zuerst die Widget-AGB akzeptieren: %s', 'belegung-live-widget' ),
                     '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Setup öffnen', 'belegung-live-widget' ) . '</a>'
                 ) . '</em>';
+            }
+            return '';
+        }
+
+        // Nur ein Widget pro Seite möglich (widget.js nutzt feste IDs).
+        if ( $this->rendered > 0 ) {
+            if ( current_user_can( 'manage_options' ) ) {
+                return '<em>' . esc_html__( 'Hinweis: Das Pflegeplatz.care Widget kann nur einmal pro Seite eingebunden werden. Dieser Shortcode wird ignoriert.', 'belegung-live-widget' ) . '</em>';
             }
             return '';
         }
@@ -86,10 +102,12 @@ class BELEWI_Frontend {
             'belewi-widget',
             'https://api.pflegeplatz.care/widget.js',
             [],
-            null,
+            BELEWI_VERSION,
             true
         );
         wp_enqueue_script( 'belewi-widget' );
+
+        $this->rendered++;
 
         // Script liest data-base-url aus diesem Container.
         return '<div id="pflege-widget" data-base-url="' . $base . '"></div>';

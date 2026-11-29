@@ -3,7 +3,9 @@
  * Plugin Name:       Pflegeplatz.care Widget
  * Plugin URI:        https://blog.pflegeplatz.care/belegung-live-ihre-digitale-belegungsliste-fuer-die-eigene-homepage/
  * Description:       Bindet das Pflegeplatz.care Widget als Code-Snippet per Shortcode ein. Inklusive Domain-Check & AGB-Zustimmung.
- * Version:           1.7.8
+ * Version:           1.7.9
+ * Requires at least: 5.8
+ * Requires PHP:      7.0
  * Author:            belegung.live
  * Author URI:        https://belegung.live
  * License:           GPL-2.0+
@@ -15,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'BELEWI_VERSION', '1.7.8' );
+define( 'BELEWI_VERSION', '1.7.9' );
 define( 'BELEWI_PLUGIN_FILE', __FILE__ );
 define( 'BELEWI_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BELEWI_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

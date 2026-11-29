@@ -38,7 +38,7 @@ class BELEWI_API {
 
         $json = json_decode( $body, true );
 
-        if ( JSON_ERROR_NONE !== json_last_error() ) {
+        if ( JSON_ERROR_NONE !== json_last_error() || ! is_array( $json ) ) {
             return new WP_Error( 'belewi_json', 'Ungültige API-Antwort (kein gültiges JSON).' );
         }
 

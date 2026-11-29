@@ -37,7 +37,7 @@ class BELEWI_Admin {
         $message = '';
         if ( isset( $_POST['belewi_save'] ) && check_admin_referer( 'belewi_save_settings', 'belewi_nonce' ) ) {
             $opts['check_url']    = esc_url_raw( wp_unslash( $_POST['check_url'] ?? home_url() ) );
-            $opts['agb_accepted'] = isset( $_POST['agb_accepted'] ) ? (bool) $_POST['agb_accepted'] : false;
+            $opts['agb_accepted'] = ! empty( $_POST['agb_accepted'] );
             update_option( 'belewi_options', $opts );
             $message = '<div class="updated notice"><p>' . esc_html__( 'Einstellungen gespeichert.', 'belegung-live-widget' ) . '</p></div>';
         }
@@ -75,10 +75,9 @@ class BELEWI_Admin {
         echo '</td></tr>';
 
         echo '<tr><th scope="row">' . esc_html__( 'AGB Zustimmung', 'belegung-live-widget' ) . '</th><td>';
-        $checked = checked( (bool) $opts['agb_accepted'], true, false );
-        echo '<label><input type="checkbox" name="agb_accepted" value="1" ' . $checked . '> ' . wp_kses_post(
-            'Ich habe die <a target="_blank" href="' . esc_url( $agb_url ) . '">Nutzungsbedingungen für das pflegeplatz.care Widget (belegung.live)</a> gelesen und stimme zu.'
-        ) . '</label>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        echo '<label><input type="checkbox" name="agb_accepted" value="1" ' . checked( (bool) $opts['agb_accepted'], true, false ) . '> ' . wp_kses_post(
+            'Ich habe die <a target="_blank" rel="noopener" href="' . esc_url( $agb_url ) . '">Nutzungsbedingungen für das pflegeplatz.care Widget (belegung.live)</a> gelesen und stimme zu.'
+        ) . '</label>';
         echo '</td></tr>';
 
         echo '</tbody></table>';
@@ -121,6 +120,18 @@ class BELEWI_Admin {
                     continue;
                 }
 
+                // HTTP-Fehler oder kein Datensatz -> nächste Variante (www / ohne www) probieren
+                $tmp_code  = isset( $tmp['_http_code'] ) ? (int) $tmp['_http_code'] : 200;
+                $tmp_found = ! empty( $tmp['care_home_id'] ) || ! empty( $tmp['exists'] )
+                    || ! empty( $tmp['care_home_name'] ) || ! empty( $tmp['city'] );
+
+                if ( $tmp_code >= 400 || ! $tmp_found ) {
+                    if ( null === $check_result ) {
+                        $check_result = $tmp; // für die Rohdaten-Anzeige merken
+                    }
+                    continue;
+                }
+
                 $check_result = $tmp;
                 $matched_base = $candidate;
                 break;
@@ -128,7 +139,7 @@ class BELEWI_Admin {
         }
 
         // Erfolgreich gefundene base_url in den Optionen speichern, damit der Shortcode sie nutzt.
-        if ( $matched_base ) {
+        if ( $matched_base && ( $opts['resolved_base_url'] ?? '' ) !== $matched_base ) {
             $opts['resolved_base_url'] = $matched_base;
             update_option( 'belewi_options', $opts );
         }
